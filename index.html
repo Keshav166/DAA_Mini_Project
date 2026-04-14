@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Optimizer Pro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-base: #0f172a;
+            --bg-panel: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #0ea5e9;
+            --success: #10b981;
+            --border-light: rgba(148, 163, 184, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent 40%);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--bg-panel);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--success));
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .panel h2 {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .list-group {
+            list-style: none;
+        }
+
+        .list-item {
+            padding: 0.875rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .list-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .item-details span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .value-tag {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 3rem 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 1.1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -10px rgba(59, 130, 246, 0.8);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+        }
+
+        .result-card h3 {
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .highlight {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .path-display {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .node {
+            background: var(--text-main);
+            color: var(--bg-base);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Logistics Optimizer Pro</h1>
+            <p>Intelligent Routing & Delivery Load Maximization</p>
+        </header>
+
+        <div class="grid">
+            <!-- Inputs Left: Knapsack -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Available Inventory</h2>
+                    <span class="badge">Truck Capacity: 5</span>
+                </div>
+                <ul class="list-group" id="inventory-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+
+            <!-- Inputs Right: Orders & Graph -->
+            <div class="panel" style="display: flex; flex-direction: column;">
+                <div class="panel-header" style="margin-bottom: 1rem;">
+                    <h2>Routing Network</h2>
+                    <span class="badge">Graph View</span>
+                </div>
+                
+                <div class="graph-container" style="flex-grow: 1; min-height: 220px; position: relative; margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px inset var(--border-light); display: flex; align-items: center; justify-content: center; overflow: visible;">
+                    <svg id="routing-graph-svg" width="100%" height="100%" viewBox="0 0 400 250" style="overflow: visible;">
+                        <!-- Generated by JS -->
+                    </svg>
+                </div>
+
+                <h3 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Active Orders</h3>
+                <ul class="list-group" id="orders-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="btn-wrapper">
+            <button class="btn" id="optimize-btn" onclick="runOptimization()">Optimize Operations</button>
+        </div>
+
+        <div class="results-section grid" id="results-section">
+            <!-- Knapsack Results -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Loading Strategy (Knapsack)</h2>
+                    <span class="badge"
+                        style="background: rgba(16, 185, 129, 0.15); color: var(--success);">Optimized</span>
+                </div>
+                <div id="knapsack-results"></div>
+            </div>
+
+            <!-- Dijkstra Results -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Optimal Routes (Dijkstra)</h2>
+                    <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">Shortest
+                        Path</span>
+                </div>
+                <div id="dijkstra-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA DEFINITIONS ---
+
+        // Knapsack Items
+        const items = [
+            { id: 1, name: 'Precision Tools', weight: 1, value: 30 },
+            { id: 2, name: 'Electronics', weight: 2, value: 50 },
+            { id: 3, name: 'Medical Supplies', weight: 3, value: 70 },
+            { id: 4, name: 'Machinery Parts', weight: 4, value: 80 },
+            { id: 5, name: 'Raw Materials', weight: 2, value: 45 }
+        ];
+        const capacity = 5;
+
+        // Logistics Network Graph (for Dijkstra)
+        // Nodes: A (Warehouse A), B (Warehouse B), C (Dest C), D (Dest D), E (Hub 1), F (Hub 2)
+        const graph = {
+            'A': { 'E': 4, 'D': 12 },
+            'B': { 'F': 3, 'C': 10 },
+            'C': { 'F': 4, 'B': 10, 'D': 5 },
+            'D': { 'E': 4, 'A': 12, 'C': 5 },
+            'E': { 'A': 4, 'D': 4, 'F': 3 },
+            'F': { 'B': 3, 'C': 4, 'E': 3 }
+        };
+
+        const orders = [
+            { id: '#ORD-001', from: 'A', to: 'D', desc: 'Warehouse A to Dest D' },
+            { id: '#ORD-002', from: 'B', to: 'C', desc: 'Warehouse B to Dest C' }
+        ];
+
+        // --- INITIALIZATION ---
+
+        function initUI() {
+            const inventoryList = document.getElementById('inventory-list');
+            items.forEach(item => {
+                inventoryList.innerHTML += `
+                    <li class="list-item">
+                        <div class="item-details">
+                            <strong>${item.name}</strong>
+                            <span>Weight: ${item.weight} units</span>
+                        </div>
+                        <div class="value-tag">Value: $${item.value}</div>
+                    </li>
+                `;
+            });
+
+            const ordersList = document.getElementById('orders-list');
+            orders.forEach(order => {
+                ordersList.innerHTML += `
+                    <li class="list-item">
+                        <div class="item-details">
+                            <strong>Order ${order.id}</strong>
+                            <span>${order.desc}</span>
+                        </div>
+                        <div class="path-display" style="margin-top:0; padding: 0.25rem 0.5rem; background: transparent;">
+                            <div class="node" style="width:24px; height:24px; font-size:0.7rem;">${order.from}</div>
+                            <div class="arrow" style="font-size:0.8rem;">→</div>
+                            <div class="node" style="width:24px; height:24px; font-size:0.7rem;">${order.to}</div>
+                        </div>
+                    </li>
+                `;
+            });
+
+            drawNetworkGraph();
+        }
+
+        function drawNetworkGraph(highlightPaths = []) {
+            const svg = document.getElementById('routing-graph-svg');
+            
+            const nodePositions = {
+                'A': { x: 40, y: 125 },
+                'B': { x: 150, y: 210 },
+                'C': { x: 360, y: 210 },
+                'D': { x: 360, y: 40 },
+                'E': { x: 150, y: 40 },
+                'F': { x: 255, y: 140 }
+            };
+
+            const drawnEdges = new Set();
+            const colors = ['var(--success)', 'var(--accent-primary)'];
+            let svgContent = '';
+
+            // Draw Edges
+            for (const [u, neighbors] of Object.entries(graph)) {
+                for (const [v, dist] of Object.entries(neighbors)) {
+                    const edgeId = [u, v].sort().join('-');
+                    if (drawnEdges.has(edgeId)) continue;
+                    drawnEdges.add(edgeId);
+
+                    const posU = nodePositions[u];
+                    const posV = nodePositions[v];
+                    
+                    let isHighlighted = false;
+                    let edgeColor = 'rgba(148, 163, 184, 0.3)';
+                    let strokeW = 2;
+
+                    for (let pIdx = 0; pIdx < highlightPaths.length; pIdx++) {
+                        const path = highlightPaths[pIdx];
+                        for (let i = 0; i < path.length - 1; i++) {
+                            if ((path[i] === u && path[i+1] === v) || 
+                                (path[i] === v && path[i+1] === u)) {
+                                isHighlighted = true;
+                                edgeColor = colors[pIdx % colors.length];
+                                strokeW = 4;
+                                break;
+                            }
+                        }
+                        if (isHighlighted) break;
+                    }
+
+                    svgContent += `<line x1="${posU.x}" y1="${posU.y}" x2="${posV.x}" y2="${posV.y}" stroke="${edgeColor}" stroke-width="${strokeW}" />`;
+
+                    const midX = (posU.x + posV.x) / 2;
+                    const midY = (posU.y + posV.y) / 2;
+                    svgContent += `<circle cx="${midX}" cy="${midY}" r="12" fill="var(--bg-panel)" stroke="${edgeColor}" stroke-width="1" />`;
+                    svgContent += `<text x="${midX}" y="${midY + 4}" fill="var(--text-main)" font-size="11" font-weight="600" text-anchor="middle">${dist}</text>`;
+                }
+            }
+
+            // Draw Nodes
+            for (const [node, pos] of Object.entries(nodePositions)) {
+                let nodeColor = 'var(--text-main)';
+                let textColor = 'var(--bg-base)';
+                
+                for (let pIdx = 0; pIdx < highlightPaths.length; pIdx++) {
+                    if (highlightPaths[pIdx].includes(node)) {
+                        nodeColor = colors[pIdx % colors.length];
+                        textColor = '#fff';
+                        break;
+                    }
+                }
+                
+                svgContent += `<circle cx="${pos.x}" cy="${pos.y}" r="16" fill="${nodeColor}" />`;
+                svgContent += `<text x="${pos.x}" y="${pos.y + 5}" fill="${textColor}" font-size="14" font-weight="bold" text-anchor="middle">${node}</text>`;
+            }
+            
+            svg.innerHTML = svgContent;
+        }
+
+        // --- ALGORITHMS ---
+
+        // 1. 0/1 Knapsack Algorithm (Dynamic Programming)
+        function solveKnapsack(items, maxW) {
+            const n = items.length;
+            const dp = Array(n + 1).fill().map(() => Array(maxW + 1).fill(0));
+
+            for (let i = 1; i <= n; i++) {
+                const { weight, value } = items[i - 1];
+                for (let w = 1; w <= maxW; w++) {
+                    if (weight <= w) {
+                        dp[i][w] = Math.max(dp[i - 1][w], dp[i - 1][w - weight] + value);
+                    } else {
+                        dp[i][w] = dp[i - 1][w];
+                    }
+                }
+            }
+
+            let res = dp[n][maxW];
+            let w = maxW;
+            const selected = [];
+
+            for (let i = n; i > 0 && res > 0; i--) {
+                if (res !== dp[i - 1][w]) {
+                    const item = items[i - 1];
+                    selected.push(item);
+                    res -= item.value;
+                    w -= item.weight;
+                }
+            }
+
+            return {
+                maxValue: dp[n][maxW],
+                selectedItems: selected.reverse(),
+                totalWeight: maxW - w
+            };
+        }
+
+        // 2. Priority Queue & Dijkstra's Algorithm
+        class PriorityQueue {
+            constructor() { this.queue = []; }
+            enqueue(element, priority) {
+                this.queue.push({ element, priority });
+                this.queue.sort((a, b) => a.priority - b.priority);
+            }
+            dequeue() { return this.queue.shift(); }
+            isEmpty() { return this.queue.length === 0; }
+        }
+
+        function solveDijkstra(graph, start, end) {
+            const distances = {};
+            const prev = {};
+            const pq = new PriorityQueue();
+
+            for (let node in graph) {
+                distances[node] = Infinity;
+                prev[node] = null;
+            }
+
+            distances[start] = 0;
+            pq.enqueue(start, 0);
+
+            while (!pq.isEmpty()) {
+                const { element: current } = pq.dequeue();
+
+                if (current === end) break;
+
+                for (let neighbor in graph[current]) {
+                    const alt = distances[current] + graph[current][neighbor];
+                    if (alt < distances[neighbor]) {
+                        distances[neighbor] = alt;
+                        prev[neighbor] = current;
+                        pq.enqueue(neighbor, alt);
+                    }
+                }
+            }
+
+            const path = [];
+            let curr = end;
+            while (curr !== null) {
+                path.unshift(curr);
+                curr = prev[curr];
+            }
+
+            return { path, distance: distances[end] };
+        }
+
+        // --- EXECUTION & RENDER ---
+
+        function runOptimization() {
+            const btn = document.getElementById('optimize-btn');
+            btn.innerHTML = 'Optimizing...';
+            btn.style.opacity = '0.8';
+            btn.disabled = true;
+
+            // Simulate slight computation delay for effect
+            setTimeout(() => {
+                // Run Knapsack
+                const knapsackResult = solveKnapsack(items, capacity);
+                renderKnapsackResult(knapsackResult);
+
+                // Run Dijkstra for Orders
+                const routingResults = orders.map(order => {
+                    const res = solveDijkstra(graph, order.from, order.to);
+                    return { order, result: res };
+                });
+                renderDijkstraResults(routingResults);
+
+                // Update Network Graph with highlights
+                drawNetworkGraph(routingResults.map(r => r.result.path));
+
+                // Show Results
+                document.getElementById('results-section').style.display = 'grid';
+
+                btn.innerHTML = 'Ops Optimized!';
+                btn.style.background = 'linear-gradient(135deg, var(--success), #059669)';
+                btn.style.opacity = '1';
+
+                // Reset button after 3s
+                setTimeout(() => {
+                    btn.innerHTML = 'Optimize Operations';
+                    btn.style.background = 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))';
+                    btn.disabled = false;
+                }, 3000);
+
+            }, 600);
+        }
+
+        function renderKnapsackResult(data) {
+            const container = document.getElementById('knapsack-results');
+
+            let itemsHtml = data.selectedItems.map(item => `
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-light);">
+                    <span>${item.name}</span>
+                    <span style="color: var(--text-muted);">W:${item.weight} | V:$${item.value}</span>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="result-card">
+                    <h3>Selected Cargo Layout <span>Load Strategy</span></h3>
+                    <div style="margin-bottom: 1rem;">
+                        ${itemsHtml}
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Value Generated</div>
+                            <div class="stat-value highlight">$${data.maxValue}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Capacity Utilized</div>
+                            <div class="stat-value">${data.totalWeight} / ${capacity} units</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDijkstraResults(data) {
+            const container = document.getElementById('dijkstra-results');
+            container.innerHTML = '';
+            const colors = ['var(--success)', 'var(--accent-primary)'];
+
+            data.forEach((item, index) => {
+                const badgeColor = colors[index % colors.length];
+                const pathHtml = item.result.path.map((node, i) => `
+                    <div class="node" style="background: ${badgeColor}; color: #fff;">${node}</div>
+                    ${i < item.result.path.length - 1 ? '<div class="arrow">→</div>' : ''}
+                `).join('');
+
+                container.innerHTML += `
+                    <div class="result-card" style="--accent-primary: ${badgeColor}; border-color: ${badgeColor};">
+                        <h3 style="color: ${badgeColor};">Order ${item.order.id} <span>${item.order.desc}</span></h3>
+                        <div class="stat-grid" style="margin-top: 0.5rem; margin-bottom: 1rem;">
+                            <div class="stat-box">
+                                <div class="stat-label">Shortest Distance</div>
+                                <div class="stat-value highlight">${item.result.distance} km</div>
+                            </div>
+                        </div>
+                        <div class="stat-label">Optimal Route</div>
+                        <div class="path-display">
+                            ${pathHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Initialize on load
+        window.onload = initUI;
+    </script>
+</body>
+
+</html>
